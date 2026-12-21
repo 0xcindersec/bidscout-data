@@ -1,0 +1,42 @@
+name: fetch-sam
+on:
+  workflow_dispatch:
+    inputs:
+      q:
+        description: search query
+        required: false
+        default: ""
+      naics:
+        description: comma-separated NAICS
+        required: false
+        default: ""
+      days:
+        description: lookback days
+        required: false
+        default: "14"
+      limit:
+        description: max records
+        required: false
+        default: "50"
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch sam.gov
+        env:
+          SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
+          Q: ${{ inputs.q }}
+          NAICS: ${{ inputs.naics }}
+          DAYS: ${{ inputs.days }}
+          LIMIT: ${{ inputs.limit }}
+        run: python3 scripts/fetch_sam.py
+      - name: commit
+        run: |
+          git config user.name bidscout-bot
+          git config user.email 0xcindersec@gmail.com
+          git add data || true
+          git commit -m "sam pull $(date -u +%FT%TZ)" || true
+          git push || true
