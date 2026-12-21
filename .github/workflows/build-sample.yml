@@ -1,0 +1,40 @@
+name: build-sample
+on:
+  workflow_dispatch:
+    inputs:
+      naics: {description: "NAICS prefixes", required: false, default: ""}
+      states: {description: "states", required: false, default: ""}
+      setaside: {description: "set-aside substring", required: false, default: ""}
+      keywords: {description: "keywords", required: false, default: ""}
+      days: {description: "posted lookback days", required: false, default: "21"}
+      min_deadline_days: {description: "min days to deadline", required: false, default: "2"}
+      limit: {description: "max results", required: false, default: "25"}
+      label: {description: "output label", required: false, default: "sample"}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download extract
+        run: curl -sS -L -o /tmp/opps.csv "https://s3.amazonaws.com/falextracts/Contract%20Opportunities/datagov/ContractOpportunitiesFullCSV.csv" && ls -la /tmp/opps.csv
+      - name: filter
+        env:
+          CSV_PATH: /tmp/opps.csv
+          NAICS: ${{ inputs.naics }}
+          STATES: ${{ inputs.states }}
+          SETASIDE: ${{ inputs.setaside }}
+          KEYWORDS: ${{ inputs.keywords }}
+          DAYS: ${{ inputs.days }}
+          MIN_DEADLINE_DAYS: ${{ inputs.min_deadline_days }}
+          LIMIT: ${{ inputs.limit }}
+          LABEL: ${{ inputs.label }}
+        run: python3 scripts/build_sample.py
+      - name: commit
+        run: |
+          git config user.name bidscout-bot
+          git config user.email 0xcindersec@gmail.com
+          git add data || true
+          git commit -m "sample ${{ inputs.label }} $(date -u +%FT%TZ)" || true
+          git push || true
