@@ -1,0 +1,18 @@
+{
+ "fetched_at": "2026-12-21T06:25:44Z",
+ "q": "",
+ "naics": [
+  "541512",
+  "541519",
+  "561210"
+ ],
+ "days": 14,
+ "limit": 30,
+ "results": [],
+ "source": null,
+ "debug": [
+  "public err HTTP Error 406: Not Acceptable",
+  "public err HTTP Error 406: Not Acceptable",
+  "public err HTTP Error 406: Not Acceptable"
+ ]
+}
